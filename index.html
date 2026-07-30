@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#e7e8e6">
+    <meta name="description" content="个人使用的五把策略计数器">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>五把计数器</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./src/styles.css">
+  </head>
+  <body>
+    <div id="app-shell" class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">现场计数</p>
+          <h1>五把计数器</h1>
+        </div>
+        <span class="version-badge" aria-label="正式版本 1">V1</span>
+      </header>
+
+      <main>
+        <section id="counter-view" class="counter-view" aria-labelledby="group-label">
+          <div class="count-head">
+            <h2 id="group-label">当前第 1 个五把组 · 第 1 把</h2>
+            <p id="completed-label">已完成 0 把</p>
+          </div>
+
+          <div class="counter-stage" data-testid="counter-stage">
+            <div
+              id="m-ring"
+              class="m-ring is-visible"
+              role="img"
+              aria-label="M 提示"
+              aria-hidden="false"
+              data-testid="m-ring"
+            >
+              <span>M</span>
+            </div>
+            <button
+              id="advance-button"
+              class="advance-button"
+              type="button"
+              aria-label="完成第 1 把并进入下一把"
+              data-testid="advance-button"
+            >
+              <span id="slot-number" class="slot-number">1</span>
+              <span class="advance-label">完成本把</span>
+            </button>
+          </div>
+
+          <div
+            id="z-marker"
+            class="z-marker"
+            role="img"
+            aria-label="Z 提示"
+            aria-hidden="true"
+            data-testid="z-marker"
+          >
+            <span>Z</span>
+            <small>周期提示</small>
+          </div>
+
+          <p class="tap-instruction">本把结束后点击，进入下一把</p>
+          <p id="live-state" class="sr-only" aria-live="polite"></p>
+          <div id="alert-message" class="alert-message" role="alert" hidden></div>
+
+          <div class="primary-actions">
+            <button
+              id="undo-button"
+              class="secondary-button"
+              type="button"
+              aria-label="撤回一把已完成计数"
+              disabled
+            >
+              <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"></path>
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+              </svg>
+              <span>撤销</span>
+            </button>
+            <button id="settings-button" class="secondary-button" type="button">
+              <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 4h-7"></path>
+                <path d="M10 4H3"></path>
+                <path d="M21 12h-9"></path>
+                <path d="M8 12H3"></path>
+                <path d="M21 20h-5"></path>
+                <path d="M12 20H3"></path>
+                <path d="M14 2v4"></path>
+                <path d="M8 10v4"></path>
+                <path d="M16 18v4"></path>
+              </svg>
+              <span>设置</span>
+            </button>
+          </div>
+
+          <div class="status-line" aria-label="应用状态">
+            <span id="save-status" data-state="saved">已保存</span>
+            <span class="status-divider" aria-hidden="true"></span>
+            <span id="offline-status" data-state="checking">检查离线状态</span>
+          </div>
+        </section>
+
+        <section id="settings-view" class="settings-view" aria-labelledby="settings-title" hidden>
+          <div class="settings-header">
+            <button id="back-button" class="text-button" type="button">
+              <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              <span>返回</span>
+            </button>
+            <h2 id="settings-title">设置</h2>
+          </div>
+
+          <section class="settings-section" aria-labelledby="status-title">
+            <h3 id="status-title">当前状态</h3>
+            <dl class="status-list">
+              <div><dt>保存</dt><dd id="settings-save-status">已保存</dd></div>
+              <div><dt>离线</dt><dd id="settings-offline-status">检查中</dd></div>
+            </dl>
+            <button id="retry-save-button" class="command-button" type="button" hidden>
+              重试保存
+            </button>
+            <button id="prepare-offline-button" class="command-button" type="button">
+              重新准备离线
+            </button>
+          </section>
+
+          <section class="settings-section" aria-labelledby="feedback-title">
+            <h3 id="feedback-title">反馈</h3>
+            <label class="toggle-row">
+              <span>切换音效</span>
+              <input id="sound-toggle" type="checkbox" role="switch">
+            </label>
+          </section>
+
+          <section class="settings-section" aria-labelledby="data-title">
+            <h3 id="data-title">数据</h3>
+            <div class="command-grid">
+              <button id="export-json-button" class="command-button" type="button">导出 JSON</button>
+              <button id="export-csv-button" class="command-button" type="button">导出 CSV</button>
+            </div>
+            <button id="new-session-button" class="danger-button" type="button">新开一场</button>
+            <p id="settings-message" class="settings-message" aria-live="polite"></p>
+          </section>
+
+          <section class="settings-section history-section" aria-labelledby="history-title">
+            <div class="history-heading">
+              <h3 id="history-title">操作记录</h3>
+              <span id="history-count">0 次操作</span>
+            </div>
+            <div id="history-list" class="history-sessions"></div>
+          </section>
+
+          <section class="settings-section recovery-section" aria-labelledby="recovery-title">
+            <div class="history-heading">
+              <h3 id="recovery-title">隔离副本</h3>
+              <span id="recovery-count">0 个</span>
+            </div>
+            <div id="recovery-list" class="recovery-list"></div>
+          </section>
+        </section>
+
+        <section id="protection-view" class="protection-view" aria-labelledby="protection-title" hidden>
+          <p class="eyebrow">数据保护</p>
+          <h2 id="protection-title">本地数据无法安全读取</h2>
+          <p>应用没有自动清零，也没有覆盖原数据。</p>
+          <p id="protection-reason" class="protection-reason"></p>
+          <div class="protection-actions">
+            <button id="download-protected-button" class="command-button" type="button">
+              下载受保护原文
+            </button>
+            <button id="reset-protected-button" class="danger-button" type="button">
+              保留原文并新开一场
+            </button>
+          </div>
+          <p id="protection-message" class="settings-message" aria-live="polite"></p>
+          <section class="protection-recoveries" aria-labelledby="protection-recovery-title">
+            <h3 id="protection-recovery-title">已有隔离副本</h3>
+            <div id="protection-recovery-list" class="recovery-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="new-session-dialog" class="confirm-dialog">
+      <form method="dialog">
+        <h2>新开一场？</h2>
+        <p>当前场次会被归档，新场从第 1 把开始。此操作不能通过撤销返回上一场。</p>
+        <div class="dialog-actions">
+          <button id="cancel-new-session" class="secondary-button" value="cancel">取消</button>
+          <button id="confirm-new-session" class="danger-button" value="confirm">确认新开</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+# Public-repository allowlist. New root-level material remains private until
+# it is deliberately added below. This avoids accidentally publishing local
+# research, acceptance records, exports, archives, or future working notes.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/package.json
+!/package-lock.json
+!/eslint.config.js
+!/playwright.config.js
+!/vite.config.js
+!/.github/
+!/.github/**
+!/public/
+!/public/**
+!/scripts/
+!/scripts/**
+!/src/
+!/src/**
+!/tests/
+!/tests/**
+
+# Generated files are never public, even if a future allowlist is broadened.
+node_modules/
+dist/
+archive/
+.vite/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+demo-*.png
+test-*.png
+*.log
+.DS_Store
+
+# Browser-exported personal counter data.
+five-hand-counter-*.json
+five-hand-counter-*.csv
+exports/
+downloads/
