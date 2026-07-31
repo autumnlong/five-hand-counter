@@ -166,8 +166,11 @@ test("exports current JSON and CSV and shows active plus archived history", asyn
   const json = await jsonDownload;
   const jsonText = await fs.readFile(await json.path(), "utf8");
   const parsed = JSON.parse(jsonText);
+  const buildMetadata = await page.evaluate(() => (
+    fetch("./build-meta.json", { cache: "no-store" }).then((response) => response.json())
+  ));
   expect(parsed.exportFormatVersion).toBe(1);
-  expect(parsed.appVersion).toBe("1.1.0");
+  expect(parsed.appVersion).toBe(buildMetadata.appVersion);
   expect(parsed.activeSession.completedHands).toBe(1);
   expect(Object.hasOwn(parsed, "savedAt")).toBe(false);
   expect(jsonText.endsWith("\n")).toBe(true);
